@@ -1,0 +1,4 @@
+target/*
+!target/campus-market-backend-1.0.0.jar
+.idea/
+*.iml

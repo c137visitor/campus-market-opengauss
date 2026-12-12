@@ -1,0 +1,15 @@
+# 多阶段构建版本 (备用): 适用于可直接访问 Docker Hub 的环境,
+# 无需宿主机预编译, 一条 docker compose up --build 完成全部构建。
+# 用法: 将本文件覆盖为 Dockerfile 后构建。
+FROM maven:3.8.8-eclipse-temurin-17 AS build
+WORKDIR /app
+COPY pom.xml .
+RUN mvn dependency:go-offline -B
+COPY src ./src
+RUN mvn package -DskipTests -B
+
+FROM eclipse-temurin:17-jre
+WORKDIR /app
+COPY --from=build /app/target/*.jar app.jar
+EXPOSE 8080
+ENTRYPOINT ["java", "-jar", "app.jar"]

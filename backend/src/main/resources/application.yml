@@ -1,0 +1,28 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: campus-market
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:campus_market}
+    username: ${DB_USER:market}
+    password: ${DB_PASSWORD:Market@2024}
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    banner: false
+    db-config:
+      id-type: auto
+
+jwt:
+  secret: campus-market-2024-secret-key-for-jwt-token-signing-0123456789
+  expire-days: 7
+
+logging:
+  level:
+    com.campus.market: info

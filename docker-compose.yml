@@ -1,0 +1,47 @@
+services:
+  db:
+    image: quay.io/opengauss/opengauss-server:7.0.0-RC3.B025
+    container_name: campus-market-db
+    environment:
+      GS_PASSWORD: ${GS_PASSWORD:-Market@2024}
+      GS_USERNAME: ${GS_USERNAME:-market}
+      GS_DBNAME: ${GS_DBNAME:-campus_market}
+      PGPASSWORD: ${GS_PASSWORD:-Market@2024}
+    ports:
+      - "5432:5432"
+    volumes:
+      - db-data:/var/lib/opengauss/data
+      - ./db:/db-init:ro
+      - ./db/init-entrypoint.sh:/docker-entrypoint-initdb.d/00-custom-init.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "LD_LIBRARY_PATH=/usr/local/opengauss/lib /usr/local/opengauss/bin/gsql -U ${GS_USERNAME:-market} -W '${GS_PASSWORD:-Market@2024}' -d postgres -c 'select 1' >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+
+  backend:
+    build: ./backend
+    container_name: campus-market-backend
+    environment:
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_NAME: ${GS_DBNAME:-campus_market}
+      DB_USER: ${GS_USERNAME:-market}
+      DB_PASSWORD: ${GS_PASSWORD:-Market@2024}
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    container_name: campus-market-frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+
+volumes:
+  db-data:
